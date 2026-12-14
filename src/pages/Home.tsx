@@ -1,3 +1,4 @@
+import { useDentalContent } from "../hooks/useDentalContent";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import CmsSlotSection from "../components/CmsSlotSection";
@@ -42,6 +43,7 @@ const DEFAULT_HOME_INSIGHTS_SECTION: SiteSectionConfig = {
 };
 
 export default function Home() {
+  const copy = useDentalContent().content?.pages.find((page) => page.page === "/");
   usePageSeo({
     title: "Macadent | Dental Equipment, Sterilization & Imaging Solutions",
     description:
@@ -189,11 +191,8 @@ export default function Home() {
           <div className="hero">
             <div className="hero-content">
               <p className="eyebrow">Macadent Sdn Bhd</p>
-              <h1>Clinical equipment and consumables support for modern dental practices.</h1>
-              <p className="hero-body">
-                Build or upgrade operatories, imaging, sterilization, and recurring supply systems
-                with category-led procurement support and project-ready planning.
-              </p>
+              <h1>{copy?.heading ?? 'Clinical equipment and consumables support for modern dental practices.'}</h1>
+              <p className="hero-body">{copy?.introduction ?? 'Build or upgrade operatories, imaging, sterilization, and recurring supply systems with category-led procurement support and project-ready planning.'}</p>
               <div className="hero-actions">
                 <Link className="button primary" to="/contact">
                   Request a Quote

@@ -1,3 +1,4 @@
+import { useDentalContent } from "../hooks/useDentalContent";
 import CmsSlotSection from "../components/CmsSlotSection";
 import { Link } from "react-router-dom";
 import { productCategories } from "../data/productCatalog";
@@ -5,6 +6,7 @@ import { useCmsSlot } from "../hooks/useCmsSlot";
 import { usePageSeo } from "../hooks/usePageSeo";
 
 export default function ProductsLandingPage() {
+  const copy = useDentalContent().content?.pages.find((page) => page.page === "/products");
   const featuredProductsSlot = useCmsSlot("macadent-products-featured");
 
   usePageSeo({
@@ -18,11 +20,8 @@ export default function ProductsLandingPage() {
     <section className="section products-landing-page">
       <div className="section-heading products-landing-head">
         <p className="eyebrow">Products & Solutions</p>
-        <h2>Shop by category</h2>
-        <p className="section-subtitle">
-          Browse dedicated category pages for equipment systems and consumables. Each category page
-          includes tailored guidance, product groupings, and enquiry-ready selection notes.
-        </p>
+        <h2>{copy?.heading ?? 'Shop by category'}</h2>
+        <p className="section-subtitle">{copy?.introduction ?? 'Browse dedicated category pages for equipment systems and consumables. Each category page includes tailored guidance, product groupings, and enquiry-ready selection notes.'}</p>
       </div>
 
       <section className="products-landing-hero-card">

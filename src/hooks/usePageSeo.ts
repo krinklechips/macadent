@@ -13,20 +13,9 @@ const SITE_ORIGIN = (import.meta.env.VITE_SITE_URL?.trim() || "https://macadent.
 );
 
 const upsertMeta = (selector: string, attrs: Record<string, string>) => {
-  let meta = document.head.querySelector<HTMLMetaElement>(selector);
-  if (!meta) {
-    meta = document.createElement("meta");
-    Object.entries(attrs).forEach(([key, value]) => {
-      meta.setAttribute(key, value);
-    });
-    document.head.appendChild(meta);
-    return meta;
-  }
-
-  Object.entries(attrs).forEach(([key, value]) => {
-    meta?.setAttribute(key, value);
-  });
-
+  const meta = document.head.querySelector<HTMLMetaElement>(selector) ?? document.createElement("meta");
+  Object.entries(attrs).forEach(([key, value]) => meta.setAttribute(key, value));
+  if (!meta.isConnected) document.head.appendChild(meta);
   return meta;
 };
 

@@ -1,8 +1,8 @@
+import { dentalCatalogueEnabled, productsForCategory, useDentalContent } from "../hooks/useDentalContent";
 import { useDeferredValue, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   getProductCategoryBySlug,
-  getProductFamiliesForCategory,
   productCategorySidebarLinks,
   type ProductCatalogSection
 } from "../data/productCatalog";
@@ -36,7 +36,14 @@ export default function CategoryPage() {
     return <NotFound />;
   }
 
-  const families = getProductFamiliesForCategory(category.slug);
+  return <CategoryContent key={category.slug} category={category} />;
+}
+
+function CategoryContent({ category }: { category: NonNullable<ReturnType<typeof getProductCategoryBySlug>> }) {
+  const { content, failed } = useDentalContent();
+  const catalogueReady = !dentalCatalogueEnabled || Boolean(content);
+  const copy = content?.pages.find((page) => page.page === `/products/${category.slug}`);
+  const families = productsForCategory(category.slug, content);
   const seoDescription = `${category.intro} Browse subcategories, featured brands, selection guidance, and product families for quotation support.`;
   usePageSeo({
     title: `${category.title} | Macadent Malaysia`,
@@ -137,8 +144,8 @@ export default function CategoryPage() {
           <section className="product-category-hero">
             <div className="product-category-hero-copy">
               <p className="eyebrow">Products &amp; Solutions</p>
-              <h1>{category.title}</h1>
-              <p className="product-category-hero-intro">{category.intro}</p>
+              <h1>{copy?.heading ?? category.title}</h1>
+              <p className="product-category-hero-intro">{copy?.introduction ?? category.intro}</p>
               {whyMatters && (
                 <div className="product-category-why-card">
                   <p className="product-category-section-label">{whyMatters.title}</p>
@@ -281,7 +288,8 @@ export default function CategoryPage() {
             </div>
 
             <div className="product-family-results-head">
-              <p>{filteredFamilies.length} product families shown</p>
+              <p role="status">{catalogueReady ? `${filteredFamilies.length} product families shown`
+                : failed ? "The catalogue is temporarily unavailable. Contact us for product enquiries." : "Loading products…"}</p>
             </div>
 
             <div className="product-family-grid">
@@ -337,7 +345,7 @@ export default function CategoryPage() {
               ))}
             </div>
 
-            {!filteredFamilies.length && (
+            {catalogueReady && !filteredFamilies.length && (
               <div className="product-family-empty">
                 <p>No product families match your current filters.</p>
                 <button
